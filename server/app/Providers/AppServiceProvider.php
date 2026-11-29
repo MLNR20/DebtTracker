@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Repositories\Contracts\AchievementRepositoryInterface;
 use App\Repositories\Contracts\ContactRepositoryInterface;
 use App\Repositories\Contracts\DebtRepositoryInterface;
+use App\Repositories\Contracts\GoalRepositoryInterface;
 use App\Repositories\Contracts\GroupExpenseRepositoryInterface;
 use App\Repositories\Contracts\GroupMemberRepositoryInterface;
 use App\Repositories\Contracts\GroupRepositoryInterface;
@@ -17,6 +18,7 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\AchievementRepository;
 use App\Repositories\ContactRepository;
 use App\Repositories\DebtRepository;
+use App\Repositories\GoalRepository;
 use App\Repositories\GroupExpenseRepository;
 use App\Repositories\GroupMemberRepository;
 use App\Repositories\GroupRepository;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PaymentHistoryRepositoryInterface::class, PaymentHistoryRepository::class);
         $this->app->bind(LogRepositoryInterface::class, LogRepository::class);
         $this->app->bind(AchievementRepositoryInterface::class, AchievementRepository::class);
+        $this->app->bind(GoalRepositoryInterface::class, GoalRepository::class);
     }
 
     /**

@@ -22,6 +22,7 @@ import { SchedulePage } from './pages/SchedulePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { LogsPage } from './pages/LogsPage'
 import { AchievementsPage } from './pages/AchievementsPage'
+import { GoalsPage } from './pages/GoalsPage'
 
 function App() {
   return (
@@ -81,6 +82,9 @@ function App() {
           </Route>
           <Route element={<RequirePage path="/achievements" />}>
             <Route path="/achievements" element={<AchievementsPage />} />
+          </Route>
+          <Route element={<RequirePage path="/goals" />}>
+            <Route path="/goals" element={<GoalsPage />} />
           </Route>
           <Route element={<RequirePage path="/logs" />}>
             <Route path="/logs" element={<LogsPage />} />

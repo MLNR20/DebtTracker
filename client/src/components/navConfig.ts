@@ -8,6 +8,7 @@ import {
   IconLayoutDashboard,
   IconReceipt2,
   IconShieldLock,
+  IconTarget,
   IconTrophy,
   IconUsers,
   IconUsersGroup,
@@ -84,6 +85,7 @@ export const navSections: NavSection[] = [
     items: [
       { label: 'Notifications', path: '/notifications', icon: IconBell },
       { label: 'Achievements', path: '/achievements', icon: IconTrophy },
+      { label: 'Goals', path: '/goals', icon: IconTarget },
       { label: 'Logs', path: '/logs', icon: IconFileText },
     ],
   },

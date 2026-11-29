@@ -78,6 +78,15 @@ abstract class BaseRepository implements RepositoryInterface
 
     public function paginate(int $perPage = 15, ?string $search = null, array $with = []): LengthAwarePaginator
     {
+        return $this->listQuery($search, $with)->paginate($perPage);
+    }
+
+    /**
+     * The query behind paginate(): non-deleted rows matching the search term.
+     * Child repositories can narrow it further before paginating.
+     */
+    protected function listQuery(?string $search = null, array $with = []): Builder
+    {
         $query = $this->newQuery();
 
         if ($with !== []) {
@@ -96,7 +105,7 @@ abstract class BaseRepository implements RepositoryInterface
             });
         }
 
-        return $query->paginate($perPage);
+        return $query;
     }
 
     protected function newQuery(): Builder

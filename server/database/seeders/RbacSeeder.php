@@ -32,6 +32,7 @@ class RbacSeeder extends Seeder
             ['page_key' => 'payments', 'page_name' => 'Payments', 'page_path' => '/payments', 'page_group' => 'Debts', 'default' => true],
             ['page_key' => 'notifications', 'page_name' => 'Notifications', 'page_path' => '/notifications', 'page_group' => 'Activity', 'default' => true],
             ['page_key' => 'achievements', 'page_name' => 'Achievements', 'page_path' => '/achievements', 'page_group' => 'Activity', 'default' => true],
+            ['page_key' => 'goals', 'page_name' => 'Goals', 'page_path' => '/goals', 'page_group' => 'Activity', 'default' => true],
             ['page_key' => 'logs', 'page_name' => 'Logs', 'page_path' => '/logs', 'page_group' => 'Activity', 'default' => false],
         ];
     }

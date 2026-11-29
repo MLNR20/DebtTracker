@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DebtController;
+use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\GroupExpenseController;
 use App\Http\Controllers\Api\GroupMemberController;
@@ -75,6 +76,7 @@ Route::middleware(['auth:sanctum', 'ability:access-api'])->group(function () {
     $resource('payments', PaymentController::class, ['payments']);
     $resource('payment-histories', PaymentHistoryController::class, ['history'], null, true);
     $resource('achievements', AchievementController::class, ['achievements']);
+    $resource('goals', GoalController::class, ['goals']);
     $resource('logs', LogController::class, ['logs'], null, true);
 
     Route::middleware('page:dashboard')->group(function () {
