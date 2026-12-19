@@ -74,7 +74,7 @@ class User extends Authenticatable
 
     /**
      * Pages this user may open: every page for admin roles, otherwise the
-     * pages assigned to their role (none when they have no role).
+     * assigned pages their role can view (none when they have no role).
      */
     public function accessiblePages(): Collection
     {
@@ -82,7 +82,12 @@ class User extends Authenticatable
             return new Collection();
         }
 
-        $query = $this->isAdmin() ? Page::query() : $this->role->pages();
+        $query = $this->isAdmin()
+            ? Page::query()
+            : $this->role->pages()->whereIn(
+                'pages.page_id',
+                $this->grantsFor(Permission::VIEW)->select('page_id'),
+            );
 
         return $query->orderBy('pages.sort_order')->get();
     }
@@ -90,7 +95,7 @@ class User extends Authenticatable
     /**
      * @param  array<int, string>  $pageKeys  access is granted when ANY of these is allowed
      */
-    public function canAccessAnyPage(array $pageKeys): bool
+    public function canAccessAnyPage(array $pageKeys, string $permission = Permission::VIEW): bool
     {
         if ($this->isAdmin()) {
             return true;
@@ -100,21 +105,43 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->role->pages()->whereIn('pages.page_key', $pageKeys)->exists();
+        return $this->grantsFor($permission)
+            ->whereHas('page', fn ($page) => $page->whereIn('page_key', $pageKeys))
+            ->exists();
     }
 
     /**
-     * Shape returned to the client so it can build navigation and route guards.
+     * This user's role grants of one permission. Only call when there is a role.
+     */
+    private function grantsFor(string $permission): HasMany
+    {
+        return $this->role->pagePermissions()
+            ->whereHas('permission', fn ($query) => $query->where('permission_key', $permission));
+    }
+
+    /**
+     * Shape returned to the client so it can build navigation, route guards and
+     * action buttons.
      */
     public function accessPayload(): array
     {
         $this->loadMissing('role');
 
+        $isAdmin = $this->isAdmin();
+        $allKeys = $isAdmin ? Permission::pluck('permission_key')->all() : [];
+        $grants = $isAdmin || ! $this->role
+            ? collect()
+            : $this->role->pagePermissions()->with('permission')->get()->groupBy('page_id');
+
         return [
             'role' => $this->role?->only(['role_id', 'role_name', 'is_admin']),
-            'is_admin' => $this->isAdmin(),
+            'is_admin' => $isAdmin,
             'pages' => $this->accessiblePages()
-                ->map(fn (Page $page) => $page->only(['page_id', 'page_key', 'page_name', 'page_path', 'page_group', 'sort_order']))
+                ->map(fn (Page $page) => $page->only(['page_id', 'page_key', 'page_name', 'page_path', 'page_group', 'sort_order']) + [
+                    'permissions' => $isAdmin
+                        ? $allKeys
+                        : $grants->get($page->page_id, collect())->pluck('permission.permission_key')->values()->all(),
+                ])
                 ->values(),
         ];
     }

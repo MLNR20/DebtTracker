@@ -20,6 +20,8 @@ import { fetchUsers } from '../api/users'
 import { fetchContacts } from '../api/contacts'
 import type { User } from '../types/user'
 import type { Contact } from '../types/contact'
+import { useAccess } from '../components/AccessContext'
+import { canDo } from '../lib/access'
 
 const statusOptions = [
   { value: 'pending', label: 'Pending' },
@@ -45,6 +47,7 @@ const bulkDebtSchema = z
 type BulkDebtFormValues = z.infer<typeof bulkDebtSchema>
 
 export function BulkDebtAssignPage() {
+  const access = useAccess()
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
   const [users, setUsers] = useState<User[]>([])
@@ -181,7 +184,7 @@ export function BulkDebtAssignPage() {
           />
         </SimpleGrid>
         <MantineGroup justify="flex-start" mt="md">
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" loading={submitting} disabled={!canDo(access, '/debts/bulk-assign', 'create')}>
             Create debts
           </Button>
           <Button variant="default" type="button" onClick={() => navigate('/debts')}>

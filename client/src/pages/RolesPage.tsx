@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Badge,
   Button,
-  Checkbox,
   Group,
+  Input,
   Modal,
   Stack,
   Switch,
@@ -20,18 +20,29 @@ import { z } from 'zod'
 import { CrudTable, type CrudTableColumn } from '../components/CrudTable'
 import { createRole, deleteRole, fetchRoles, updateRole } from '../api/roles'
 import { fetchAllPages } from '../api/pages'
+import { fetchAllPermissions } from '../api/permissions'
+import { RolePermissionMatrix, type Grants } from '../components/RolePermissionMatrix'
 import type { Page } from '../types/page'
+import type { Permission } from '../types/permission'
 import type { Role } from '../types/role'
 
 const roleSchema = z.object({
   role_name: z.string().min(1, 'Role name is required').max(255),
   is_admin: z.boolean(),
-  page_ids: z.array(z.string()),
+  grants: z.record(z.string(), z.array(z.string())),
 })
 
 type RoleFormValues = z.infer<typeof roleSchema>
 
-const emptyValues: RoleFormValues = { role_name: '', is_admin: false, page_ids: [] }
+const emptyValues: RoleFormValues = { role_name: '', is_admin: false, grants: {} }
+
+function grantsOf(role: Role): Grants {
+  const grants: Grants = Object.fromEntries((role.pages ?? []).map((page) => [page.page_id, []]))
+  for (const { page_id, permission_id } of role.page_permissions ?? []) {
+    grants[page_id]?.push(permission_id)
+  }
+  return grants
+}
 
 const columns: CrudTableColumn<Role>[] = [
   { key: 'role_name', label: 'Role name' },
@@ -54,15 +65,6 @@ const columns: CrudTableColumn<Role>[] = [
   },
 ]
 
-function groupPages(pages: Page[]): [string, Page[]][] {
-  const groups = new Map<string, Page[]>()
-  for (const page of pages) {
-    const key = page.page_group ?? 'Other'
-    groups.set(key, [...(groups.get(key) ?? []), page])
-  }
-  return [...groups.entries()]
-}
-
 export function RolesPage() {
   const [formOpened, { open: openForm, close: closeForm }] = useDisclosure(false)
   const [deleteTarget, setDeleteTarget] = useState<Role | null>(null)
@@ -71,6 +73,7 @@ export function RolesPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [allPages, setAllPages] = useState<Page[]>([])
+  const [permissions, setPermissions] = useState<Permission[]>([])
 
   const form = useForm<RoleFormValues>({
     initialValues: emptyValues,
@@ -78,12 +81,15 @@ export function RolesPage() {
   })
 
   useEffect(() => {
-    fetchAllPages()
-      .then(setAllPages)
-      .catch(() => notifications.show({ message: 'Failed to load pages', color: 'red' }))
+    Promise.all([fetchAllPages(), fetchAllPermissions()])
+      .then(([pages, allPermissions]) => {
+        setAllPages(pages)
+        setPermissions(allPermissions)
+      })
+      .catch(() =>
+        notifications.show({ message: 'Failed to load pages and permissions', color: 'red' }),
+      )
   }, [])
-
-  const pageGroups = useMemo(() => groupPages(allPages), [allPages])
 
   const reload = () => setReloadKey((key) => key + 1)
 
@@ -100,7 +106,7 @@ export function RolesPage() {
     form.setValues({
       role_name: role.role_name,
       is_admin: role.is_admin,
-      page_ids: (role.pages ?? []).map((page) => page.page_id),
+      grants: grantsOf(role),
     })
     form.clearErrors()
     openForm()
@@ -108,12 +114,21 @@ export function RolesPage() {
 
   const handleSubmit = async (values: RoleFormValues) => {
     setSubmitting(true)
+    const { grants, ...fields } = values
+    const payload = {
+      ...fields,
+      page_ids: Object.keys(grants),
+      page_permissions: Object.entries(grants).map(([page_id, permission_ids]) => ({
+        page_id,
+        permission_ids,
+      })),
+    }
     try {
       if (editing) {
-        await updateRole(editing.role_id, values)
+        await updateRole(editing.role_id, payload)
         notifications.show({ message: 'Role updated', color: 'green' })
       } else {
-        await createRole(values)
+        await createRole(payload)
         notifications.show({ message: 'Role created', color: 'green' })
       }
       closeForm()
@@ -170,7 +185,7 @@ export function RolesPage() {
       <Modal
         opened={formOpened}
         onClose={closeForm}
-        size="lg"
+        size="xl"
         title={
           <Title order={4} c="dark.9" fw={700}>
             {editing ? 'Edit role' : 'New role'}
@@ -192,36 +207,23 @@ export function RolesPage() {
               {...form.getInputProps('is_admin', { type: 'checkbox' })}
             />
 
-            <Checkbox.Group
-              label="Page access"
+            <Input.Wrapper
+              label="Page access and permissions"
               description={
                 form.values.is_admin
-                  ? 'Admin roles have access to every page.'
-                  : 'Choose the pages this role can open.'
+                  ? 'Admin roles have every permission on every page.'
+                  : 'Choose the pages this role can open and what it can do on each.'
               }
-              {...form.getInputProps('page_ids')}
+              error={form.errors.page_permissions}
             >
-              <Stack gap="sm" mt="xs">
-                {pageGroups.map(([group, pages]) => (
-                  <div key={group}>
-                    <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={4}>
-                      {group}
-                    </Text>
-                    <Group gap="lg">
-                      {pages.map((page) => (
-                        <Checkbox
-                          key={page.page_id}
-                          value={page.page_id}
-                          label={page.page_name}
-                          disabled={form.values.is_admin}
-                          checked={form.values.is_admin ? true : undefined}
-                        />
-                      ))}
-                    </Group>
-                  </div>
-                ))}
-              </Stack>
-            </Checkbox.Group>
+              <RolePermissionMatrix
+                pages={allPages}
+                permissions={permissions}
+                value={form.values.grants}
+                onChange={(grants) => form.setFieldValue('grants', grants)}
+                fullAccess={form.values.is_admin}
+              />
+            </Input.Wrapper>
           </Stack>
           <Group justify="flex-end" mt="md">
             <Button variant="default" onClick={closeForm} type="button">
@@ -256,11 +258,18 @@ export function RolesPage() {
           </Badge>
         ) : (viewTarget?.pages?.length ?? 0) > 0 ? (
           <Group gap={6} mb="md">
-            {viewTarget?.pages?.map((page) => (
-              <Badge key={page.page_id} variant="light">
-                {page.page_name}
-              </Badge>
-            ))}
+            {viewTarget?.pages?.map((page) => {
+              const granted = grantsOf(viewTarget)[page.page_id] ?? []
+              const names = permissions
+                .filter((permission) => granted.includes(permission.permission_id))
+                .map((permission) => permission.permission_name)
+
+              return (
+                <Badge key={page.page_id} variant="light">
+                  {page.page_name}: {names.join(', ') || 'no permissions'}
+                </Badge>
+              )
+            })}
           </Group>
         ) : (
           <Text mb="md" c="dimmed">

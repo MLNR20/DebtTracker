@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Events\AccessRecordCreated;
+use App\Events\AccessRecordDeleted;
+use App\Events\AccessRecordUpdated;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -30,6 +33,12 @@ class Page extends Model
 
     protected $casts = [
         'sort_order' => 'integer',
+    ];
+
+    protected $dispatchesEvents = [
+        'created' => AccessRecordCreated::class,
+        'updated' => AccessRecordUpdated::class,
+        'deleted' => AccessRecordDeleted::class,
     ];
 
     public function getRouteKeyName(): string

@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { HomeRedirect, RequirePage } from './components/RequirePage'
 import { RolesPage } from './pages/RolesPage'
 import { PagesPage } from './pages/PagesPage'
+import { PermissionsPage } from './pages/PermissionsPage'
 import { ContactsPage } from './pages/ContactsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { LoginPage } from './pages/LoginPage'
@@ -49,6 +50,9 @@ function App() {
           </Route>
           <Route element={<RequirePage path="/pages" />}>
             <Route path="/pages" element={<PagesPage />} />
+          </Route>
+          <Route element={<RequirePage path="/permissions" />}>
+            <Route path="/permissions" element={<PermissionsPage />} />
           </Route>
           <Route element={<RequirePage path="/users" />}>
             <Route path="/users" element={<UsersPage />} />

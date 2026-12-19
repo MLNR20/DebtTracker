@@ -5,6 +5,7 @@ import {
   IconFiles,
   IconFileText,
   IconHistory,
+  IconKey,
   IconLayoutDashboard,
   IconReceipt2,
   IconShieldLock,
@@ -58,6 +59,7 @@ export const navSections: NavSection[] = [
     items: [
       { label: 'Roles', path: '/roles', icon: IconShieldLock },
       { label: 'Pages', path: '/pages', icon: IconFiles },
+      { label: 'Permissions', path: '/permissions', icon: IconKey },
       { label: 'Users', path: '/users', icon: IconUsers },
     ],
   },

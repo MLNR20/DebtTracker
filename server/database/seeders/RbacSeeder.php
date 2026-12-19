@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\Page;
+use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 class RbacSeeder extends Seeder
 {
@@ -22,6 +24,7 @@ class RbacSeeder extends Seeder
             ['page_key' => 'history', 'page_name' => 'History', 'page_path' => '/history', 'page_group' => 'Overview', 'default' => true],
             ['page_key' => 'roles', 'page_name' => 'Roles', 'page_path' => '/roles', 'page_group' => 'Access', 'default' => false],
             ['page_key' => 'pages', 'page_name' => 'Pages', 'page_path' => '/pages', 'page_group' => 'Access', 'default' => false],
+            ['page_key' => 'permissions', 'page_name' => 'Permissions', 'page_path' => '/permissions', 'page_group' => 'Access', 'default' => false],
             ['page_key' => 'users', 'page_name' => 'Users', 'page_path' => '/users', 'page_group' => 'Access', 'default' => false],
             ['page_key' => 'contacts', 'page_name' => 'Contacts', 'page_path' => '/contacts', 'page_group' => 'Contacts', 'default' => true],
             ['page_key' => 'groups', 'page_name' => 'Groups', 'page_path' => '/groups', 'page_group' => 'Groups', 'default' => true],
@@ -47,8 +50,33 @@ class RbacSeeder extends Seeder
         return Page::whereIn('page_key', $keys)->pluck('page_id')->all();
     }
 
+    /**
+     * The built-in permissions. Existing names and descriptions are kept.
+     */
+    public static function seedPermissions(): void
+    {
+        $descriptions = [
+            Permission::VIEW => 'Open the page and read its records',
+            Permission::CREATE => 'Add new records',
+            Permission::UPDATE => 'Edit existing records',
+            Permission::DELETE => 'Remove records',
+        ];
+
+        foreach ($descriptions as $key => $description) {
+            Permission::firstOrCreate(
+                ['permission_key' => $key],
+                ['permission_name' => ucfirst($key), 'description' => $description],
+            );
+        }
+    }
+
     public function run()
     {
+        // The pages migration runs this seeder before the permissions table exists.
+        if (Schema::hasTable('permissions')) {
+            self::seedPermissions();
+        }
+
         foreach (self::catalogue() as $index => $page) {
             Page::updateOrCreate(
                 ['page_key' => $page['page_key']],

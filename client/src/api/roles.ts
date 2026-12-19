@@ -6,6 +6,7 @@ export interface RoleInput {
   role_name: string
   is_admin: boolean
   page_ids: string[]
+  page_permissions: { page_id: string; permission_ids: string[] }[]
 }
 
 export function fetchRoles(params: {

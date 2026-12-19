@@ -24,3 +24,12 @@ export function canOpenPath(access: Access | null, path: string): boolean {
   if (!access) return false
   return access.pages.some((page) => page.page_path === path)
 }
+
+/**
+ * Whether the role may do `permission` on the page at `path`, used to hide
+ * actions. The API enforces the same rule, so unknown permissions are allowed.
+ */
+export function canDo(access: Access | null, path: string, permission: string): boolean {
+  const permissions = access?.pages.find((page) => page.page_path === path)?.permissions
+  return permissions ? permissions.includes(permission) : true
+}

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\LogController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PaymentHistoryController;
+use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
@@ -45,8 +46,9 @@ Route::middleware(['auth:sanctum', 'ability:access-api'])->group(function () {
     Route::get('me', [AccessController::class, 'me']);
 
     /*
-    | RBAC: `page:<keys>` lets a request through when the user's role has been
-    | assigned ANY of the listed pages (admin roles always pass). Read access
+    | RBAC: `page:<keys>` lets a request through when the user's role has the
+    | needed permission on ANY of the listed pages (admin roles always pass):
+    | GET needs view, POST create, PUT/PATCH update, DELETE delete. Read access
     | (index/show) is also granted to pages that need the resource as a lookup
     | list, e.g. the debts form lists users and contacts. Writes need the
     | resource's own page.
@@ -66,7 +68,10 @@ Route::middleware(['auth:sanctum', 'ability:access-api'])->group(function () {
     $resource('roles', RoleController::class, ['roles', 'users'], ['roles']);
     Route::get('roles/{role}/pages', [RoleController::class, 'pages'])->middleware('page:roles');
     Route::put('roles/{role}/pages', [RoleController::class, 'syncPages'])->middleware('page:roles');
+    Route::get('roles/{role}/permissions', [RoleController::class, 'permissions'])->middleware('page:roles');
+    Route::put('roles/{role}/permissions', [RoleController::class, 'syncPermissions'])->middleware('page:roles');
     $resource('pages', PageController::class, ['pages', 'roles'], ['pages']);
+    $resource('permissions', PermissionController::class, ['permissions', 'roles'], ['permissions']);
     $resource('users', UserController::class, ['users', 'contacts', 'debts', 'bulk-debt-assign', 'groups', 'group-members', 'group-expenses'], ['users']);
     $resource('contacts', ContactController::class, ['contacts', 'debts', 'bulk-debt-assign'], ['contacts']);
     $resource('groups', GroupController::class, ['groups', 'group-members', 'group-expenses'], ['groups']);

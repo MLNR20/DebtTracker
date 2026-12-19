@@ -11,9 +11,12 @@ import {
   Text,
 } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
+import { useLocation } from 'react-router-dom'
 import { IconEye, IconPencil, IconTrash } from '@tabler/icons-react'
 import { PageHeader } from './PageHeader'
 import { TableSearch } from './TableSearch'
+import { useAccess } from './AccessContext'
+import { canDo } from '../lib/access'
 import type { PaginatedResponse } from '../types/pagination'
 
 export interface CrudTableColumn<T> {
@@ -47,15 +50,21 @@ export function CrudTable<T>({
   columns,
   getRowId,
   fetchPage,
-  onCreate,
+  onCreate: createHandler,
   onView,
-  onEdit,
-  onDelete,
+  onEdit: editHandler,
+  onDelete: deleteHandler,
   createLabel = 'New',
   searchPlaceholder = 'Search…',
   perPage: initialPerPage = 15,
   reloadKey = 0,
 }: CrudTableProps<T>) {
+  const access = useAccess()
+  const { pathname } = useLocation()
+  const onCreate = canDo(access, pathname, 'create') ? createHandler : undefined
+  const onEdit = canDo(access, pathname, 'update') ? editHandler : undefined
+  const onDelete = canDo(access, pathname, 'delete') ? deleteHandler : undefined
+
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(initialPerPage)
   const [search, setSearch] = useState('')

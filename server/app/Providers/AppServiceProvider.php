@@ -13,6 +13,7 @@ use App\Repositories\Contracts\LogRepositoryInterface;
 use App\Repositories\Contracts\PageRepositoryInterface;
 use App\Repositories\Contracts\PaymentHistoryRepositoryInterface;
 use App\Repositories\Contracts\PaymentRepositoryInterface;
+use App\Repositories\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\AchievementRepository;
@@ -26,6 +27,7 @@ use App\Repositories\LogRepository;
 use App\Repositories\PageRepository;
 use App\Repositories\PaymentHistoryRepository;
 use App\Repositories\PaymentRepository;
+use App\Repositories\PermissionRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(PageRepositoryInterface::class, PageRepository::class);
+        $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
         $this->app->bind(ContactRepositoryInterface::class, ContactRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(GroupRepositoryInterface::class, GroupRepository::class);

@@ -21,6 +21,10 @@ class StoreRoleRequest extends FormRequest
             'is_admin' => ['sometimes', 'boolean'],
             'page_ids' => ['sometimes', 'array'],
             'page_ids.*' => ['uuid', 'distinct', 'exists:pages,page_id'],
+            'page_permissions' => ['sometimes', 'array'],
+            'page_permissions.*.page_id' => ['required', 'uuid', 'distinct', 'exists:pages,page_id'],
+            'page_permissions.*.permission_ids' => ['present', 'array'],
+            'page_permissions.*.permission_ids.*' => ['uuid', 'exists:permissions,permission_id'],
         ];
     }
 }
