@@ -1,6 +1,7 @@
 import { NavLink as MantineNavLink, Stack, Text, Tooltip } from '@mantine/core'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { navSections, type NavSection } from './navConfig'
+import classes from './sidebar.module.css'
 
 interface SidebarProps {
   sections?: NavSection[]
@@ -16,7 +17,7 @@ export function Sidebar({ sections = navSections, collapsed = false }: SidebarPr
       {sections.map((section) => (
         <div key={section.label}>
           {!collapsed && (
-            <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={4} px={0}>
+            <Text size="xs" fw={700} className={classes.heading} tt="uppercase" mb={4} px={0}>
               {section.label}
             </Text>
           )}
@@ -30,7 +31,7 @@ export function Sidebar({ sections = navSections, collapsed = false }: SidebarPr
                   leftSection={<Icon size={18} stroke={1.75} />}
                   active={location.pathname === item.path}
                   onClick={() => navigate(item.path)}
-                  variant="filled"
+                  className={classes.link}
                   style={
                     collapsed
                       ? { justifyContent: 'center', paddingInline: 0 }

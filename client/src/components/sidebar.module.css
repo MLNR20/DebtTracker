@@ -1,0 +1,40 @@
+/* Green sidebar with white text (same green as the dashboard balance card). */
+
+.navbar {
+  background: #1f4a41;
+  color: #fff;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+  transition: width 150ms ease;
+}
+
+.heading {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.link {
+  border-radius: var(--mantine-radius-md);
+  color: #fff;
+}
+
+.link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.link[data-active],
+.link[data-active]:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 600;
+}
+
+.control {
+  color: #fff;
+}
+
+.control:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.divider {
+  border-color: rgba(255, 255, 255, 0.18);
+}

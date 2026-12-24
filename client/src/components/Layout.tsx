@@ -16,6 +16,7 @@ import { getStoredAccess, saveAccess } from '../lib/access'
 import { getStoredUser } from '../lib/user'
 import { AccessContext } from './AccessContext'
 import { Sidebar } from './Sidebar'
+import classes from './sidebar.module.css'
 import { filterNavSections, navSections, primaryNavSections } from './navConfig'
 import type { Access } from '../types/access'
 
@@ -106,13 +107,7 @@ export function Layout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar
-        p="md"
-        style={{
-          boxShadow: '2px 0 8px rgba(0, 0, 0, 0.06)',
-          transition: 'width 150ms ease',
-        }}
-      >
+      <AppShell.Navbar p="md" className={classes.navbar}>
         <Stack h="100%" gap={0}>
           <ScrollArea style={{ flex: 1 }} offsetScrollbars>
             <Stack gap="lg">
@@ -121,16 +116,16 @@ export function Layout() {
             </Stack>
           </ScrollArea>
 
-          <Divider my="sm" />
+          <Divider my="sm" className={classes.divider} />
 
           {desktopCollapsed ? (
             <Stack align="center" gap="sm" visibleFrom="sm">
               {user && (
-                <ActionIcon variant="light" color="violet" radius="xl" size={32} aria-label={user.email_address}>
+                <ActionIcon variant="white" color="teal.9" radius="xl" size={32} aria-label={user.email_address}>
                   {user.first_name.charAt(0).toUpperCase()}
                 </ActionIcon>
               )}
-              <ActionIcon variant="subtle" color="gray" onClick={toggleDesktop} aria-label="Toggle sidebar">
+              <ActionIcon variant="transparent" className={classes.control} onClick={toggleDesktop} aria-label="Toggle sidebar">
                 <IconLayoutSidebarLeftExpand size={18} />
               </ActionIcon>
             </Stack>
@@ -141,12 +136,12 @@ export function Layout() {
                   <Text size="sm" fw={600} truncate>
                     {user.first_name} {user.last_name}
                   </Text>
-                  <Text size="xs" c="dimmed" truncate>
+                  <Text size="xs" className={classes.heading} truncate>
                     {user.email_address}
                   </Text>
                 </Stack>
               )}
-              <ActionIcon variant="subtle" color="gray" onClick={toggleDesktop} aria-label="Toggle sidebar">
+              <ActionIcon variant="transparent" className={classes.control} onClick={toggleDesktop} aria-label="Toggle sidebar">
                 <IconLayoutSidebarLeftCollapse size={18} />
               </ActionIcon>
             </Group>
