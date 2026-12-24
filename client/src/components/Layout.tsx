@@ -13,24 +13,14 @@ import { fetchMyAccess } from '../api/access'
 import { logout } from '../api/auth'
 import { clearSession } from '../lib/api'
 import { getStoredAccess, saveAccess } from '../lib/access'
+import { getStoredUser } from '../lib/user'
 import { AccessContext } from './AccessContext'
 import { Sidebar } from './Sidebar'
 import { filterNavSections, navSections, primaryNavSections } from './navConfig'
 import type { Access } from '../types/access'
-import type { AuthUser } from '../types/auth'
 
 const EXPANDED_WIDTH = 240
 const COLLAPSED_WIDTH = 76
-
-function getStoredUser(): AuthUser | null {
-  const raw = localStorage.getItem('auth_user')
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as AuthUser
-  } catch {
-    return null
-  }
-}
 
 export function Layout() {
   const [mobileOpened, { toggle: toggleMobile }] = useDisclosure()

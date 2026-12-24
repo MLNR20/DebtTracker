@@ -1,0 +1,106 @@
+/* Dashboard summary cards: one dark "balance" card followed by light stat cards. */
+
+.row {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48em) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80em) {
+  .row {
+    grid-template-columns: 1.55fr repeat(3, minmax(0, 1fr));
+  }
+}
+
+.balance,
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-height: 250px;
+  padding: 1.5rem;
+  border-radius: 24px;
+}
+
+.balance {
+  background: #1f4a41;
+  color: #fff;
+}
+
+.mark {
+  color: #baf598;
+}
+
+.balanceName {
+  margin-top: 2.25rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.balanceFooter {
+  margin-top: auto;
+}
+
+.stat {
+  background: #fbfbfb;
+  border: 1px solid #e7e8e7;
+  color: #222b29;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #ebf3e8;
+  color: #1f4a41;
+}
+
+.body {
+  margin-top: auto;
+}
+
+/* Keeps the value on the same line across cards, with or without a pill. */
+.pillSlot {
+  display: flex;
+  min-height: 24px;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.good {
+  background: #bdf5a0;
+  color: #1f4a41;
+}
+
+.bad {
+  background: #ffd3d6;
+  color: #d92d3a;
+}
+
+.value {
+  font-size: clamp(1.5rem, 1.9vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  font-size: 1rem;
+}

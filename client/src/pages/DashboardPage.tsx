@@ -5,7 +5,6 @@ import {
   Group,
   Loader,
   Paper,
-  SimpleGrid,
   Stack,
   Title,
 } from '@mantine/core'
@@ -19,10 +18,10 @@ import {
   YAxis,
 } from 'recharts'
 import { notifications } from '@mantine/notifications'
+import { useNavigate } from 'react-router-dom'
 import {
   IconAlertTriangle,
   IconCashBanknote,
-  IconClockDollar,
   IconReceipt2,
 } from '@tabler/icons-react'
 import { fetchDashboardChart, fetchDashboardSummary, fetchPendingDebts } from '../api/dashboard'
@@ -30,6 +29,11 @@ import type { DashboardChartPoint, DashboardSummary } from '../types/dashboard'
 import type { Debt } from '../types/debt'
 import { PageHeader } from '../components/PageHeader'
 import { StatCard } from '../components/StatCard'
+import { BalanceCard } from '../components/BalanceCard'
+import cardClasses from '../components/cards.module.css'
+import { useAccess } from '../components/AccessContext'
+import { canOpenPath } from '../lib/access'
+import { getStoredUser } from '../lib/user'
 import { ReadOnlyTable, type ReadOnlyTableColumn } from '../components/ReadOnlyTable'
 
 const statusColors: Record<string, string> = {
@@ -40,6 +44,10 @@ const statusColors: Record<string, string> = {
 
 function formatCurrency(value: number): string {
   return `₱${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+function percent(part: number, whole: number): string {
+  return `${whole > 0 ? Math.round((part / whole) * 100) : 0}%`
 }
 
 function debtorLabel(debt: Debt): string {
@@ -78,6 +86,13 @@ export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [chartData, setChartData] = useState<DashboardChartPoint[]>([])
   const [loading, setLoading] = useState(true)
+  const access = useAccess()
+  const navigate = useNavigate()
+  const user = getStoredUser()
+
+  // Card menus only offer pages this role can open.
+  const linkTo = (path: string, label: string) =>
+    canOpenPath(access, path) ? { label, onClick: () => navigate(path) } : undefined
 
   useEffect(() => {
     let cancelled = false
@@ -110,38 +125,53 @@ export function DashboardPage() {
     )
   }
 
+  // Sums arrive from MySQL as strings, so convert before doing arithmetic.
+  const pending = Number(summary?.total_pending_amount ?? 0)
+  const collected = Number(summary?.total_collected_amount ?? 0)
+  const pendingCount = summary?.pending_debts_count ?? 0
+  const overdueCount = summary?.overdue_count ?? 0
+
   return (
     <Stack gap="lg" p="xl">
       <PageHeader header="Dashboard" subheader="Overview of your debts, payments, and activity" />
 
       <Grid>
       <Grid.Col span={12}>
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
-          <StatCard
+        <div className={cardClasses.row}>
+          <BalanceCard
+            name={user ? `${user.first_name} ${user.last_name}` : 'DebtTrack'}
             label="Total pending"
-            value={formatCurrency(summary?.total_pending_amount ?? 0)}
-            color="grape"
-            icon={IconClockDollar}
-          />
-          <StatCard
-            label="Pending debts"
-            value={String(summary?.pending_debts_count ?? 0)}
-            color="violet"
-            icon={IconReceipt2}
-          />
-          <StatCard
-            label="Overdue"
-            value={String(summary?.overdue_count ?? 0)}
-            color="pink"
-            icon={IconAlertTriangle}
+            value={formatCurrency(pending)}
           />
           <StatCard
             label="Total collected"
-            value={formatCurrency(summary?.total_collected_amount ?? 0)}
-            color="indigo"
+            value={formatCurrency(collected)}
             icon={IconCashBanknote}
+            pill={
+              collected + pending > 0
+                ? { text: `${percent(collected, collected + pending)} of all debt`, tone: 'good' }
+                : undefined
+            }
+            action={linkTo('/payments', 'View payments')}
           />
-        </SimpleGrid>
+          <StatCard
+            label="Pending debts"
+            value={String(pendingCount)}
+            icon={IconReceipt2}
+            action={linkTo('/debts', 'View debts')}
+          />
+          <StatCard
+            label="Overdue"
+            value={String(overdueCount)}
+            icon={IconAlertTriangle}
+            pill={
+              overdueCount > 0
+                ? { text: `${percent(overdueCount, pendingCount)} of pending`, tone: 'bad' }
+                : { text: 'Nothing overdue', tone: 'good' }
+            }
+            action={linkTo('/debts', 'View debts')}
+          />
+        </div>
       </Grid.Col>
 
       <Grid.Col span={12}>
