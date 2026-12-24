@@ -65,6 +65,8 @@ export function Layout() {
 
   return (
     <AppShell
+      // The sidebar takes the full height; the top bar sits beside it, over the content.
+      layout="alt"
       header={{ height: 56 }}
       navbar={{
         width: desktopCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH,
@@ -77,10 +79,24 @@ export function Layout() {
         <Group h="100%" px="md" justify="space-between">
           <Group>
             <Burger opened={mobileOpened} onClick={toggleMobile} hiddenFrom="sm" size="sm" />
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              visibleFrom="sm"
+              onClick={toggleDesktop}
+              aria-label={desktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!desktopCollapsed}
+            >
+              {desktopCollapsed ? (
+                <IconLayoutSidebarLeftExpand size={20} />
+              ) : (
+                <IconLayoutSidebarLeftCollapse size={20} />
+              )}
+            </ActionIcon>
             <Title order={4}>DebtTrack</Title>
           </Group>
           <Group gap="md">
-            <Text size="sm" c="dimmed">
+            <Text size="sm" c="dimmed" visibleFrom="sm">
               {new Date().toLocaleDateString(undefined, {
                 weekday: 'long',
                 year: 'numeric',
@@ -109,6 +125,16 @@ export function Layout() {
 
       <AppShell.Navbar p="md" className={classes.navbar}>
         <Stack h="100%" gap={0}>
+          {/* On phones the open sidebar covers the top bar, so it needs its own close button. */}
+          <Group hiddenFrom="sm" justify="flex-end" mb="xs">
+            <Burger
+              opened={mobileOpened}
+              onClick={toggleMobile}
+              size="sm"
+              color="white"
+              aria-label="Close menu"
+            />
+          </Group>
           <ScrollArea style={{ flex: 1 }} offsetScrollbars>
             <Stack gap="lg">
               <Sidebar sections={visiblePrimary} collapsed={desktopCollapsed} />
